@@ -9,7 +9,7 @@ interface BadgeImageProps {
     onClick?: () => void;
 }
 
-const IMAGE_BASE_URL = "https://localhost/Tca-Api/photoTca/";
+const IMAGE_BASE_URL = "https://localhost/Tca-Api/pjTca/Photo/";
 
 export default function BadgeImage({
     imageUrl,

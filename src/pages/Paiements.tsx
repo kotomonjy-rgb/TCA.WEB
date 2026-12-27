@@ -5,12 +5,16 @@ import {
     RefreshCw,
     CalendarDays,
     AlertCircle,
-    CreditCard
+    CreditCard,
+    ChevronLeft,
+    ChevronRight,
+    Building2
 } from "lucide-react";
 
 import api from "../services/tcaService";
 import NTModal from "../components/nts/NTModal";
 import PaiementGet from "../components/nts/PaiementGet";
+import DocumentModal from "../components/nts/DocumentModal";
 
 interface PaiementItem {
     NT_Date: string;
@@ -24,6 +28,11 @@ interface PaiementItem {
     Nom: string;
 }
 
+interface Organisme {
+    Code: string;
+    Nom: string;
+}
+
 export default function Paiements() {
 
     const [paiementList, setPaiementList] = useState<PaiementItem[]>([]);
@@ -31,9 +40,42 @@ export default function Paiements() {
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+   
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
 
     const [showNTModal, setShowNTModal] = useState(false);
     const [selectedNTNum, setSelectedNTNum] = useState<number>(0);
+
+    const [selectedDocumentNTNum, setSelectedDocumentNTNum] = useState(0);
+    const [selectedDocumentNTCode, setSelectedDocumentNTCode] = useState(0);
+
+    const [showDocumentModal, setShowDocumentModal] = useState(false);
+    const [documentType, setDocumentType] = useState<"FACTURE" | "PAIEMENT">("FACTURE");
+    const [documentMode, setDocumentMode] =  useState<"ADD" | "EDIT">("EDIT");
+
+    const [documentNum, setDocumentNum] = useState("");
+    const [documentDate, setDocumentDate] = useState("");
+
+    const [organismes, setOrganismes] = useState<Organisme[]>([]);
+    const [filterOrganisme, setFilterOrganisme] = useState("");
+
+    useEffect(() => {
+        const fetchOrganismes = async () => {
+            try {
+                const response = await api.get("/Badge/OrgList");
+
+                const liste = response.data.Data ?? [];
+
+                setOrganismes(liste);
+
+            } catch (err) {
+                console.error("Erreur chargement organismes :", err);
+            }
+        };
+
+        fetchOrganismes();
+    }, []);
 
     // Chargement de la liste des paiements
     const fetchPaiements = async (
@@ -64,6 +106,8 @@ export default function Paiements() {
             }
 
             setPaiementList(data);
+
+            // setPage(1);
 
         } catch (err: unknown) {
 
@@ -118,18 +162,59 @@ export default function Paiements() {
         return new Date(value).toLocaleDateString("fr-FR");
     };
 
-    // Totaux
-    const totalPFM = paiementList.reduce(
-        (total, p) => total + (p.NB_PFM ?? 0), 0
+    // Filtrage par organisme
+    const paiementsFiltres = paiementList.filter(p =>
+        !filterOrganisme ||
+        String(p.NT_ORG ?? "").trim() === filterOrganisme
     );
 
-    const totalTCA = paiementList.reduce(
-        (total, p) => total + (p.NB_TCA ?? 0), 0
-    );
-
-    const totalMontant = paiementList.reduce(
+    // Totaux  
+        const totalMontant = paiementsFiltres.reduce(
         (total, p) => total + (p.MONTANT ?? 0), 0
     );
+
+    // // Nombre de NT payés
+    // const totalPaye = paiementList.filter(
+    //     p => p.NT_Num != null && p.PAY_Date !== ""
+    // ).length;
+
+    // Pagination
+    const totalPages = Math.ceil(
+        paiementsFiltres.length / pageSize
+    );
+
+    const paginatedPaiements = paiementsFiltres.slice(
+        (page - 1) * pageSize,
+        page * pageSize
+    );
+
+    const startIndex = paiementsFiltres.length === 0
+        ? 0
+        : (page - 1) * pageSize + 1;
+
+    const endIndex = Math.min(
+        page * pageSize,
+        paiementsFiltres.length
+    );
+
+    const handleOpenDocument = (
+        type: "FACTURE" | "PAIEMENT",
+        mode: "ADD" | "EDIT",
+        numero: string,
+        date: string,
+        ntNum: number,
+        ntCode: number
+    ) => {
+        setDocumentType(type);
+        setDocumentMode(mode);
+        setDocumentNum(numero);
+        setDocumentDate(date);
+
+        setSelectedDocumentNTNum(ntNum);
+        setSelectedDocumentNTCode(ntCode);
+
+        setShowDocumentModal(true);
+    };
 
     return (
 
@@ -152,12 +237,12 @@ export default function Paiements() {
                         <div className="flex items-center gap-2 mt-1">
 
                             <p className="text-sm text-gray-500">
-                                Paiements effectués - Année {year}
+                                Enregistrement trouvées pour l'année {year}
                             </p>
 
-                            <span className="text-xs font-semibold bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
-                                {formatNumber(paiementList.length)}
-                            </span>
+                            <span className="text-xs font-bold bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                                {formatNumber(paiementsFiltres.length)}
+                            </span>                           
 
                         </div>
                     </div>
@@ -179,6 +264,30 @@ export default function Paiements() {
                             min="2020"
                             max="2027"
                         />
+
+                    </div>
+
+                    {/* FILTRE ORGANISME */}
+                    <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5">
+
+                        <Building2 size={18} className="text-slate-500" />
+
+                        <select
+                            value={filterOrganisme}
+                            onChange={(e) => {
+                                setFilterOrganisme(e.target.value);
+                                setPage(1);
+                            }}
+                            className="max-w-[220px] bg-transparent outline-none text-sm font-semibold text-slate-700"
+                        >
+                            <option value="">TOUS LES ORGANISMES</option>
+
+                            {organismes.map(o => (
+                                <option key={o.Code} value={o.Code}>
+                                    {o.Nom}
+                                </option>
+                            ))}
+                        </select>
 
                     </div>
 
@@ -218,28 +327,22 @@ export default function Paiements() {
             )}
 
             {/* TABLEAU */}
-            <div className="bg-white rounded-xl shadow-sm
-                            border border-slate-200 overflow-hidden">                
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">                
 
                 <div className="overflow-x-auto">
 
                     <table className="w-full text-sm text-left">
 
-                        <thead className="bg-gray-50 text-gray-600
-                                          uppercase text-xs">
+                        <thead className="bg-gray-50 text-gray-600 uppercase text-xs">
 
                             <tr>
 
                                 <th className="px-5 py-4">
-                                    N° - Ordre - Date NT
-                                </th>                                
-
-                                <th className="px-5 py-4">
-                                    Entité
-                                </th>                                
+                                    Note de travail
+                                </th>                                                                
 
                                 <th className="px-5 py-4 text-right">
-                                    Montant
+                                    Code/Montant
                                 </th>
 
                                 <th className="px-5 py-4">
@@ -283,7 +386,7 @@ export default function Paiements() {
                                     </td>
                                 </tr>
 
-                            ) : paiementList.length === 0 ? (
+                            ) : paiementsFiltres.length === 0 ? (
 
                                 <tr>
                                     <td colSpan={7}
@@ -296,7 +399,7 @@ export default function Paiements() {
 
                             ) : (
 
-                                paiementList.map((p, index) => (
+                                paginatedPaiements.map((p, index) => (
 
                                     <tr
                                         key={`${p.NT_Num}-${p.NT_Code}-${index}`}
@@ -312,27 +415,30 @@ export default function Paiements() {
                                                 setShowNTModal(true);
                                                 }}
                                                 className="text-blue-600 font-semibold hover:text-blue-800 hover:underline"
+                                                title="Consulter NT"
                                             >
-                                                {p.NT_Num} - {p.NT_Code} - {formatDate(p.NT_Date)}
+                                                {p.NT_Num} - {formatDate(p.NT_Date)}
                                             </button>
 
-                                        </td>                                       
-
-                                        <td className="px-5 py-4">
-                                            {p.Nom}
-                                        </td>
-                                                                                
+                                            <p className="text-gray-800 text-sm">
+                                                {p.Nom}
+                                            </p>
+                                        </td>                                   
 
                                         <td className="px-5 py-4 text-right font-semibold text-gray-800">
-
-                                            {formatNumber(p.MONTANT)}
-
+                                            <p className="text-gray-500 text-sm">
+                                                {p.NT_Code}
+                                            </p>
+                                            <p className="text-gray-900 text-sm">
+                                                {formatNumber(p.MONTANT)}
+                                            </p>
                                         </td>
 
                                         <PaiementGet
                                             nt_num={p.NT_Num}
                                             nt_code={p.NT_Code}
-                                        />                                        
+                                            onOpenDocument={handleOpenDocument}
+                                        />                                  
 
                                     </tr>
 
@@ -342,13 +448,13 @@ export default function Paiements() {
 
                         </tbody>
 
-                        {!loading && !error && paiementList.length > 0 && (
+                        {!loading && !error && paiementsFiltres.length > 0 && (
 
                             <tfoot className="bg-gray-50 font-bold">
 
                                 <tr>
 
-                                    <td className="px-5 py-4" colSpan={2}>
+                                    <td className="px-5 py-4">
                                         TOTAL
                                     </td>
 
@@ -376,10 +482,104 @@ export default function Paiements() {
 
             </div>
 
+            {/* PAGINATION */}
+            {!loading && !error && paiementsFiltres.length > 0 && (
+
+                <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-100 sm:flex-row">
+
+                    {/* INFORMATIONS */}
+                    <div className="flex flex-wrap items-center gap-3">
+
+                        <p className="text-sm text-slate-500">
+                            Affichage de{" "}
+                            <span className="font-semibold text-slate-700">
+                                {startIndex}
+                            </span>
+                            {" "}à{" "}
+                            <span className="font-semibold text-slate-700">
+                                {endIndex}
+                            </span>
+                            {" "}sur{" "}
+                            <span className="font-semibold text-slate-700">
+                                {formatNumber(paiementsFiltres.length)}
+                            </span>
+                            {" "}paiements
+                        </p>
+
+                        <select
+                            value={pageSize}
+                            onChange={(e) => {
+                                setPageSize(Number(e.target.value));
+                                setPage(1);
+                            }}
+                            className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-700 outline-none focus:border-blue-500"
+                        >
+                            <option value={10}>10 / page</option>
+                            <option value={20}>20 / page</option>
+                            <option value={50}>50 / page</option>
+                        </select>
+
+                    </div>
+
+                    {/* BOUTONS */}
+                    <div className="flex items-center gap-2">
+
+                        <button
+                            type="button"
+                            onClick={() => setPage(prev => Math.max(1, prev - 1))}
+                            disabled={page === 1}
+                            className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            <ChevronLeft size={16} />
+                            Précédent
+                        </button>
+
+                        <span className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700">
+                            {page} / {totalPages}
+                        </span>
+
+                        <button
+                            type="button"
+                            onClick={() => setPage(prev => Math.min(totalPages, prev + 1))}
+                            disabled={page >= totalPages}
+                            className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            Suivant
+                            <ChevronRight size={16} />
+                        </button>
+
+                    </div>
+
+                </div>
+
+            )}
+
+
             <NTModal
                 show={showNTModal}
                 onClose={() => setShowNTModal(false)}
                 ntNum={selectedNTNum}
+            />
+
+            <DocumentModal
+                isOpen={showDocumentModal}
+                type={documentType}
+                mode={documentMode}
+                ntNum={selectedDocumentNTNum}
+                ntCode={selectedDocumentNTCode}
+                numero={documentNum}
+                date={documentDate}
+                onClose={() => setShowDocumentModal(false)}
+                onSave={(num, date) => {
+                    if (documentType === "FACTURE") {
+                        console.log("Facture :", documentMode, num, date);
+                    } else {
+                        console.log("Paiement :", documentMode, num, date);
+                    }
+
+                    fetchPaiements(year);
+                    setShowDocumentModal(false);
+                }}
             />
 
         </div>

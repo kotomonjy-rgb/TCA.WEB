@@ -25,6 +25,8 @@ export default function NTModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const { hasRole } = useAuth(); 
+
   useEffect(() => {
     if (!show) return;
 
@@ -105,7 +107,9 @@ export default function NTModal({
 
               console.log(`NT N° ${nt_num} enregistré avec succès.`);
 
-              await onSuccess();
+              if (onSuccess) {
+                  await onSuccess();
+              }
 
           } else {
               console.error(message);
@@ -121,9 +125,7 @@ export default function NTModal({
       } finally {
           setLoading(false);
       }
-  };
-
-  const { hasRole } = useAuth(); 
+  };  
   
   return (
     <div
@@ -141,7 +143,7 @@ export default function NTModal({
             <FileText className="w-5 h-5 text-blue-600" />
 
             <h2 className="text-lg font-semibold text-gray-800">
-              Note de travail - N° {ntNum}
+              Note de travail - N° {ntNum} {/* - {ntDate} */}
             </h2>
           </div>
 
@@ -246,6 +248,7 @@ export default function NTModal({
                 <button
                     type="button"
                     onClick={handleEnregistrer}
+                    disabled={loading}
                     className="flex items-center gap-2 px-4 py-2 text-sm font-medium
                               text-white bg-blue-600 hover:bg-blue-700 rounded-lg mr-auto"
                 >

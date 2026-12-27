@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import {   
     Loader2,
     AlertCircle,  
-    Plus
+    Plus,
+    FileText
 } from "lucide-react";
 import api from "../../services/tcaService";
 import { useAuth } from "../../contexts/AuthContext";
@@ -31,16 +32,27 @@ interface ApiResponse {
 interface PaiementGetProps {
     nt_num: number;
     nt_code: number;
+    onOpenDocument: (
+        type: "FACTURE" | "PAIEMENT",
+        mode: "ADD" | "EDIT",
+        numero: string,
+        date: string,
+        ntNum: number,
+        ntCode: number
+    ) => void;
 }
+
+const API_BASE_URL = "https://localhost/Tca-Api/PjTca/Pj/"; 
 
 export default function PaiementGet({
     nt_num,
-    nt_code
+    nt_code,
+    onOpenDocument
 }: PaiementGetProps) {
 
     const [paiement, setPaiement] = useState<PaiementDto | null>(null);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
+    const [error, setError] = useState("");   
 
     useEffect(() => {
 
@@ -100,6 +112,30 @@ export default function PaiementGet({
    
     const { hasRole } = useAuth(); 
      
+    const openDocumentModal = (
+        type: "FACTURE" | "PAIEMENT",
+        mode: "ADD" | "EDIT"
+    ) => {
+        if (!paiement || !hasRole("NT")) return;
+
+        const numero = type === "FACTURE"
+            ? paiement.FACTURE_Num || ""
+            : paiement.PAYEMENT_Num || "";
+
+        const date = type === "FACTURE"
+            ? paiement.FACTURE_Date?.substring(0, 10) || ""
+            : paiement.PAYEMENT_Date?.substring(0, 10) || "";
+        
+        onOpenDocument(
+            type,
+            mode,
+            mode === "ADD" ? "" : numero,
+            mode === "ADD" ? "" : date,
+            nt_num,
+            nt_code
+        );
+    };
+
     return (
         <>
             {/* CHARGEMENT */}
@@ -124,26 +160,44 @@ export default function PaiementGet({
 
                     {paiement.FACTURE_Num != null ? (
 
-                        <div className="flex rounded-lg bg-slate-50 p-4 space-y-3">
-
-                            <div>
-                                <label className="text-xs text-slate-400">
-                                    N° et date facture
-                                </label>
-
-                                <p className="font-medium text-slate-700">
-                                    {paiement.FACTURE_Num} {formatDate(paiement.FACTURE_Date)}
-                                </p>
-                            </div>
+                        <div className="flex items-center gap-3 rounded-lg bg-slate-50 p-4">
+                            
+                            <button
+                                type="button"                               
+                                onClick={() => openDocumentModal("FACTURE", "EDIT")}
+                                className="text-left font-medium text-slate-700 hover:text-blue-600 hover:underline transition-colors"
+                                title="Modifier la facture"
+                            >
+                                Facture n° {paiement.FACTURE_Num} du {formatDate(paiement.FACTURE_Date)}
+                            </button>                        
 
                             <div className="ml-4">
-                                <label className="text-xs text-slate-400">
-                                    PJ
-                                </label>
-
-                                <p className="text-sm text-blue-600">
-                                    {paiement.FACTURE_DocSrc || "-"}
-                                </p>
+                            {
+                                paiement.FACTURE_DocSrc ? (
+                                    <a
+                                        href={`${API_BASE_URL}${paiement.FACTURE_DocSrc}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline"
+                                        title="Ouvrir le document source"
+                                    >
+                                        <FileText size={16} />
+                                        Voir la facture
+                                    </a>
+                                ) : (
+                                    hasRole("NT") && (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                // TODO : Ouvrir formulaire Ajouter PJ facture
+                                            }}
+                                            className="flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-100 transition-colors"
+                                        >
+                                            <Plus size={16} />
+                                            Ajouter PJ
+                                        </button>
+                                    )
+                                )}
                             </div>
 
                         </div>
@@ -153,9 +207,7 @@ export default function PaiementGet({
 
                         <button
                             type="button"
-                            onClick={() => {
-                                // TODO : Ouvrir formulaire Ajouter Facture
-                            }}
+                            onClick={() => openDocumentModal("FACTURE", "ADD")}
                             className="flex items-center gap-2 rounded-lg bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-100 transition-colors"
                         >
                             <Plus size={17} />
@@ -168,54 +220,78 @@ export default function PaiementGet({
             )}
 
             {/* PAIEMENT */}
-            {!loading && paiement && (
+            {
+                !loading && paiement && (
+                    
                 <td className="px-5 py-4">
 
                     {paiement.PAYEMENT_Num != null ? (
 
-                        <div className="flex rounded-lg bg-slate-50 p-4 space-y-3">
+                        <div className="flex items-center gap-3 rounded-lg bg-slate-50 p-4">
 
-                            <div>
-                                <label className="text-xs text-slate-400">
-                                    N° BL et date paiement
-                                </label>
-
-                                <p className="font-medium text-slate-700">
-                                    {paiement.PAYEMENT_Num} {formatDate(paiement.PAYEMENT_Date)}
-                                </p>
-                            </div>
+                            <button
+                                type="button"
+                                onClick={() => openDocumentModal("PAIEMENT", "EDIT")}
+                                className="text-left font-medium text-slate-700 hover:text-green-600 hover:underline transition-colors"
+                                title="Modifier le paiement"
+                            >
+                                Paiement n° {paiement.PAYEMENT_Num} du {formatDate(paiement.PAYEMENT_Date)}
+                            </button>
 
                             <div className="ml-4">
-                                <label className="text-xs text-slate-400">
-                                    PJ
-                                </label>
 
-                                <p className="text-sm text-green-600">
-                                    {paiement.PAYEMENT_DocSrc || "-"}
-                                </p>
+                                {paiement.PAYEMENT_DocSrc ? (
+
+                                    <a
+                                        href={`${API_BASE_URL}${paiement.PAYEMENT_DocSrc}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex items-center gap-2 text-sm font-medium text-green-600 hover:text-green-800 hover:underline"
+                                        title="Ouvrir le document source"
+                                    >
+                                        <FileText size={16} />
+                                        Voir le paiement
+                                    </a>
+
+                                ) : (
+
+                                    hasRole("NT") && (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                // TODO : Ouvrir formulaire Ajouter PJ paiement
+                                            }}
+                                            className="flex items-center gap-2 rounded-lg bg-green-50 px-3 py-2 text-sm font-semibold text-green-600 hover:bg-green-100 transition-colors"
+                                        >
+                                            <Plus size={16} />
+                                            Ajouter PJ
+                                        </button>
+                                    )
+
+                                )}
+
                             </div>
 
                         </div>
 
                     ) : (
-                        hasRole("NT") &&
 
-                        <button
-                            type="button"
-                            onClick={() => {
-                                // TODO : Ouvrir formulaire Ajouter Paiement
-                            }}
-                            className="flex items-center gap-2 rounded-lg bg-green-50 px-4 py-2 text-sm font-semibold text-green-600 hover:bg-green-100 transition-colors"
-                        >
-                            <Plus size={17} />
-                            Ajouter paiement
-                        </button>
+                        hasRole("NT") && (
+                            <button
+                                type="button"
+                                onClick={() => openDocumentModal("PAIEMENT", "ADD")}
+                                className="flex items-center gap-2 rounded-lg bg-green-50 px-4 py-2 text-sm font-semibold text-green-600 hover:bg-green-100 transition-colors"
+                            >
+                                <Plus size={17} />
+                                Ajouter paiement
+                            </button>
+                        )
 
                     )}
 
                 </td>
             )}
-
+           
         </>
     );
 }

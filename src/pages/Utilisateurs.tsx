@@ -213,7 +213,7 @@ export default function Utilisateurs() {
             </div>       
 
             {/* Filtres */}
-            <div className="bg-white rounded-xl border border-slate-200 p-5">
+            <div className="bg-white rounded-xl border border-slate-200">
 
                 <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-4">
 

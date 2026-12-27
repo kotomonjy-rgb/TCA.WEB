@@ -6,7 +6,7 @@ import {
     CalendarDays,
     AlertCircle,
     PlusCircle,
-    CreditCard
+    FileText
 } from "lucide-react";
 import api from "../services/tcaService";
 import NTModal from "../components/nts/NTModal";
@@ -130,7 +130,7 @@ export default function NT() {
                 <div className="flex items-center gap-3">
 
                     <div className="rounded-xl bg-blue-100 p-3 text-blue-600">
-                        <CreditCard size={25} />
+                        <FileText size={25} />
                     </div>
 
                     <div>

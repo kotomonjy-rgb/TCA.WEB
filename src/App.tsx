@@ -37,7 +37,7 @@ export default function App() {
   }
 
   return (
-    <BrowserRouter basename="/ReactProject">
+    <BrowserRouter basename="/Tca.Web">
 
       <Routes>
 
