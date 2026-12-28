@@ -81,13 +81,18 @@ export default function App() {
           />
 
           <Route
+            path="/impressions"
+            element={<Badges TypeBadge="1" key="tca-print"/>}
+          />
+
+          <Route
             path="/tcaValides"
-            element={<Badges TypeBadge="1" key="tca-valide"/>}
+            element={<Badges TypeBadge="2" key="tca-valide"/>}
           />
 
           <Route
             path="/tcaInvalides"
-            element={<Badges TypeBadge="2" key="tca-invvalide"/>}
+            element={<Badges TypeBadge="3" key="tca-invalide"/>}
           />
 
           <Route

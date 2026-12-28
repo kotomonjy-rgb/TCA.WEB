@@ -21,10 +21,7 @@ export default function TdbHeader({
             <div>
                 <h1 className="text-2xl font-bold text-slate-800">
                     Tableau de bord                  
-                </h1>
-                <p className="text-sm font-semibold text-blue-700">
-                    TCA
-                </p>
+                </h1>                
             </div>
         </div>
 

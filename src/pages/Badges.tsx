@@ -19,8 +19,9 @@ const PAGE_SIZE = 10;
 
 const DEFAULT_ETAT_BY_TYPE: Record<TypeBadge, TypeEtatTca> = {
   "0": "0",
-  "1": "8",
-  "2": "10",
+  "1": "7",
+  "2": "8",
+  "3": "10",
 };
 
 interface BadgesProps {

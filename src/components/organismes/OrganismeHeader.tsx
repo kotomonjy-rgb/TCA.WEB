@@ -25,15 +25,14 @@ export default function OrganismeHeader({
                     <Building2 size={25} />
                 </div>
 
-                <div>
-                    <h1 className="text-xl font-bold text-slate-800 md:text-2xl">
-                        Gestion des organismes
-                    </h1> 
-
-                    <p className="mt-1 text-sm font-semibold text-blue-700">
-                        {nbEnr} organisme(s)
-                    </p>
-                </div>
+                <h1 className="text-xl font-bold text-slate-800 md:text-2xl">
+                    Gestion des organismes
+                </h1>
+                
+                <span className="text-xl font-bold bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                    {nbEnr}
+                </span>
+                
             </div>
 
             <div className="flex flex-wrap gap-2">

@@ -202,10 +202,7 @@ export default function Utilisateurs() {
                 <div>
                     <h1 className="text-2xl font-bold text-slate-800">
                         Utilisateurs par rôle                 
-                    </h1>
-                    <p className="text-sm font-semibold text-blue-700">
-                        Liste des utilisateurs et leurs affectations aux rôles.
-                    </p>
+                    </h1>                    
                 </div>
                 {
                     deleting &&  <span></span>

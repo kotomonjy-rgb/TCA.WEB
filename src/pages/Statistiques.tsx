@@ -13,21 +13,19 @@ export default function Statistiques() {
                 <div>
                     <h1 className="text-2xl font-bold text-slate-800">
                         Statistiques                 
-                    </h1>
-                    <p className="text-sm font-semibold text-blue-700">
-                        En cours de construction.
-                    </p>
+                    </h1>                    
                 </div>
             </div> 
       
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
 
-        <div>
-            <SimpleDropdownMenu></SimpleDropdownMenu>
-        </div>
+        <p className="text-sm font-semibold text-blue-700">
+            En cours de construction.
+        </p>
 
       </div>
+      
     </div>
   );
 }

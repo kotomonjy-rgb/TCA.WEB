@@ -228,24 +228,14 @@ export default function Paiements() {
                     <div className="rounded-xl bg-blue-100 p-3 text-blue-600">
                         <CreditCard size={25} />
                     </div>
-
-                    <div>
-                        <h1 className="text-xl font-bold text-slate-800 md:text-2xl">
-                            Paiements
-                        </h1>
-
-                        <div className="flex items-center gap-2 mt-1">
-
-                            <p className="text-sm text-gray-500">
-                                Enregistrement trouvées pour l'année {year}
-                            </p>
-
-                            <span className="text-xs font-bold bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
-                                {formatNumber(paiementsFiltres.length)}
-                            </span>                           
-
-                        </div>
-                    </div>
+                    
+                    <h1 className="text-xl font-bold text-slate-800 md:text-2xl">
+                        Paiements
+                    </h1>
+                    
+                    <span className="text-xl font-bold bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                        {formatNumber(paiementsFiltres.length)}
+                    </span>
 
                 </div>
 

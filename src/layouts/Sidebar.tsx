@@ -12,7 +12,8 @@ import {
     PanelLeftClose,
     PanelLeftOpen,
     FileText,
-    CreditCard
+    CreditCard,
+    PrinterCheck
 } from "lucide-react";
 
 import { useState } from "react";
@@ -38,11 +39,12 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
         { label: "Traitement", path: "/badges", icon: BadgeCheck },
         { label: "Note de travail", path: "/nt", icon: FileText },
         { label: "Paiement", path: "/paiements", icon: CreditCard },
+        { label: "Impression", path: "/impressions", icon: PrinterCheck },
         { label: "TCA valide", path: "/tcaValides", icon: ShieldCheck },
         { label: "TCA non valide", path: "/tcaInvalides", icon: ShieldAlert },
         { label: "Statistique", path: "/statistiques", icon: BarChart3 },
         { label: "Organisme", path: "/Organismes", icon: Building2 },
-        { label: "Utilisateurs", path: "/utilisateurs", icon: Users },
+        { label: "Utilisateur", path: "/utilisateurs", icon: Users },
     ];
 
     return (

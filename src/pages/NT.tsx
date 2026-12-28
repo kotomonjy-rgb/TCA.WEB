@@ -133,24 +133,13 @@ export default function NT() {
                         <FileText size={25} />
                     </div>
 
-                    <div>
-                        <h1 className="text-xl font-bold text-slate-800 md:text-2xl">
-                            Note de Travail
-                        </h1>
-
-                        <div className="flex items-center gap-2 mt-1">
-
-                            <p className="text-sm text-gray-500">
-                                NT de l'année {year}
-                            </p>
-
-                            <span className="text-xs font-semibold bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
-                                {formatNumber(ntList.length)}
-                            </span>
-
-                        </div>
-                    </div>
-
+                    <h1 className="text-xl font-bold text-slate-800 md:text-2xl">
+                        Note de Travail
+                    </h1>                  
+                        
+                    <span className="text-xl font-bold bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                        {formatNumber(ntList.length)}
+                    </span>
                 </div>
 
                 <div className="flex items-center gap-2">

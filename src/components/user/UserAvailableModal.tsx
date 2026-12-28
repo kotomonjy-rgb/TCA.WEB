@@ -172,8 +172,8 @@ export default function UserAvailableModal({
                             </h2>
 
                             <div className="flex flex-wrap items-center">
-                                <p className="text-sm text-slate-500">Membres du rôle : </p>
-                                <p className="text-md font-bold text-slate-800">{roleNom || role}</p>
+                                <p className="text-sm text-slate-500">Membres du rôle: </p>
+                                <p className="text-md font-bold text-slate-800 ml-2"> {roleNom || role}</p>
                             </div>
                         </div>
 

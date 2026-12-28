@@ -1,6 +1,7 @@
 
 import { RefreshCw, BadgeCheck, ShieldCheck, ShieldAlert } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
+import { TYPE_BADGE } from "../../constantes/BadgeMenu";
 
 interface Props {
     TypeBadge:string;
@@ -19,6 +20,13 @@ export default function BadgeHeader({
 }: Props) {
 
     const { hasRole } = useAuth(); 
+
+    const badgeType = TYPE_BADGE.find(
+        item => item.code === TypeBadge
+    );
+
+    const Icon = badgeType?.icon ?? BadgeCheck;
+    const Titre = badgeType?.nom ?? "Inconnu";
     
     return (
         <div className="mb-6 flex flex-wrap items-center gap-4">
@@ -26,28 +34,18 @@ export default function BadgeHeader({
         {/* Titre et nombre de badges */}
         <div className="flex items-center gap-3">
             <div className="rounded-xl bg-blue-100 p-3 text-blue-600">                
-                {
-                    TypeBadge==="0"?
-                        <BadgeCheck size={26} />
-                    :TypeBadge==="1"?
-                        <ShieldCheck size={26} />
-                        :<ShieldAlert size={26} />
-                    } 
+                <Icon size={26} />
             </div>
 
             <div>
                 <h1 className="text-2xl font-bold text-slate-800">
-                    {
-                    TypeBadge==="0"?
-                        <span>En cours de Traitement</span>
-                    :TypeBadge==="1"?
-                        <span>En cours de Validité</span>
-                        :<span>Non Valide</span>
-                    }                    
-                </h1>
-                <p className="text-sm font-semibold text-blue-700">
-                    {totalItems} badge(s)
-                </p>
+                    <span>{Titre}</span>                  
+                </h1>                                
+            </div>
+            <div>
+                <span className="text-xl font-bold bg-green-100 text-green-700 px-2 py-1 rounded-full">
+                    {totalItems}
+                </span>
             </div>
         </div>
 
