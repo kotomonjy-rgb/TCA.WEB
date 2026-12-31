@@ -46,7 +46,7 @@ export default function BadgeFilters({
                         onChange={e => onFilterOrganismeChange(e.target.value)}
                         className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:w-52"
                     >
-                        <option value="%">TOUS</option>
+                        <option value="%">TOUS LES ORGANISMES</option>
 
                         {organismes.map(organisme => (
                             <option key={organisme.Code} value={organisme.Code}>

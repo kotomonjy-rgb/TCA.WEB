@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import Header from "./Header";
 import Sidebar from "./Sidebar";
@@ -6,12 +6,23 @@ import Sidebar from "./Sidebar";
 export interface LayoutContextType {
     filterType: string;
     setFilterType: (value: string) => void;
+    filterOrganisme: string;
+    setFilterOrganisme: (value: string) => void;
 }
 
 export default function Layout() {  
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [filterType, setFilterType] = useState("0");
+
+  const [filterOrganisme, setFilterOrganisme] = useState(
+    () => sessionStorage.getItem("filterOrganisme") ?? "%"
+);
+
+useEffect(() => {
+    sessionStorage.setItem("filterOrganisme", filterOrganisme);
+}, [filterOrganisme]);
+
 
   const toggleSidebar = () => {
         setSidebarOpen(prev => !prev);
@@ -33,10 +44,14 @@ export default function Layout() {
             />
             
         <main className="flex-1 p-6 overflow-auto">          
-          <Outlet context={{
-                        filterType,
-                        setFilterType
-                    }} />
+          <Outlet
+              context={{
+                  filterType,
+                  setFilterType,
+                  filterOrganisme,
+                  setFilterOrganisme
+              } satisfies LayoutContextType}
+          />
         </main>
 
       </div>

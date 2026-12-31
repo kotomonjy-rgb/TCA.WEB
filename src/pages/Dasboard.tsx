@@ -1,26 +1,26 @@
 import { useCallback, useEffect, useState } from "react";
 import TdbHeader from "../components/tdb/TdbHeader";
 import type { Item } from "../types/Badge";
-import TdbFilters from "../components/tdb/TdbFilters";
 import api from "../services/tcaService";
 import axios from "axios";
 import { useOutletContext } from "react-router-dom";
 import type { LayoutContextType } from "../layouts/Layout";
+import TdbDetailsByType from "../components/tdb/TdbDetailsByType";
+import { BadgeCheck, ShieldAlert, ShieldCheck } from "lucide-react";
 
-interface TdbDto{
-  EnCours : number;
-  Valide : number;
-  Invalide : number;
-}
 
 export default function Dashboard() {
-    
-    const { filterType } =  useOutletContext<LayoutContextType>();
+   
+    const {
+        filterType,
+        filterOrganisme,
+        setFilterOrganisme
+    } = useOutletContext<LayoutContextType>();
 
     const [organismes, setOrganismes] = useState<Item[]>([]);
-    const [filterOrganisme, setFilterOrganisme] = useState("%");
+    // const [filterOrganisme, setFilterOrganisme] = useState("%");
 
-    const [tdb, setTdb] = useState<TdbDto | null>(null);
+    const [tdb, setTdb] = useState<number[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
@@ -46,7 +46,7 @@ export default function Dashboard() {
         chargerOrganisme();
     }, []);
 
-    // Chargement des badges depuis l'API
+    // Chargement des Tdbs depuis l'API
     const chargeTdb = useCallback(async () => {
 
         try {
@@ -64,11 +64,9 @@ export default function Dashboard() {
                 }
             });
 
-            const data = response.data;
+            const data = response.data;            
 
-            const tdb: TdbDto = data?.Data
-                ? data.Data
-                : null;
+            const tdb: number[] = data.Data
 
             setTdb(tdb);
 
@@ -88,7 +86,7 @@ export default function Dashboard() {
                 setError("Une erreur inattendue est survenue.");
             }
 
-            setTdb(null);
+            setTdb([]);
 
         } finally {
             setLoading(false);
@@ -100,41 +98,104 @@ export default function Dashboard() {
     useEffect(() => {
         chargeTdb();
     }, [chargeTdb]);
+  
+
+    const dashboardCards = [
+        {
+            label: "En cours de traitement",
+            icon: BadgeCheck,
+            total: tdb.slice(0, 8).reduce((total, value) => total + value, 0),
+            color: "text-blue-600",
+            bg: "bg-blue-100"
+        },
+        {
+            label: "En cours de validité",
+            icon: ShieldCheck,
+            total: tdb.slice(8, 10).reduce((total, value) => total + value, 0),
+            color: "text-emerald-600",
+            bg: "bg-emerald-100"
+        },
+        {
+            label: "TCA non valide",
+            icon: ShieldAlert,
+            total: tdb.slice(10, 15).reduce((total, value) => total + value, 0),
+            color: "text-red-600",
+            bg: "bg-red-100"
+        }
+    ];
 
   return (
     <div>
-      
-      <TdbHeader loading={loading}></TdbHeader>
-      
-      <TdbFilters     
-      filterOrganisme={filterOrganisme}
-      organismes={organismes}     
-      onFilterOrganismeChange={setFilterOrganisme}
-      >
-      </TdbFilters>
 
-    {
-        error && <div>Erreur</div>
-    }
+        <TdbHeader
+            loading={loading}
+            filterOrganisme={filterOrganisme}
+            organismes={organismes}
+            onFilterOrganismeChange={setFilterOrganisme}
+            onRefresh={chargeTdb}
+        />
+    
 
-      <div className="grid w-full grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+        {
+            error && <div>Erreur</div>
+        }
 
-        <div className="bg-white p-6 rounded-lg shadow">
-          <h3 className="text-gray-500">En cours de Traitement</h3>
-          <p className="text-3xl font-bold mt-2">{tdb?.EnCours}</p>
+        <div className="grid w-full grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+
+            {dashboardCards.map((item, index) => {
+
+                const Icon = item.icon;
+
+                return (
+                    <div
+                        key={index}
+                        className="flex items-center gap-4 bg-white p-6 rounded-lg shadow hover:shadow-md transition"
+                    >
+                        {/* Icône à gauche */}
+                        <div className={`rounded-xl p-4 ${item.bg} ${item.color}`}>
+                            <Icon size={30} />
+                        </div>
+
+                        {/* Libellé et nombre à droite */}
+                        <div>
+                            <h3 className="text-gray-500 text-sm font-medium">
+                                {item.label}
+                            </h3>
+
+                            <p className="text-3xl font-bold mt-2 text-slate-800">
+                                {item.total.toLocaleString("fr-FR")}
+                            </p>
+                        </div>
+
+                    </div>
+                );
+            })}
+
         </div>
 
-        <div className="bg-white p-6 rounded-lg shadow">
-          <h3 className="text-gray-500">En cours de validité </h3>
-          <p className="text-3xl font-bold mt-2">{tdb?.Valide}</p>
-        </div>
+        {/* Détails des badges par état */}
+        <div className="grid w-full grid-cols-1 md:grid-cols-3 gap-6 mt-6">
 
-        <div className="bg-white p-6 rounded-lg shadow">
-          <h3 className="text-gray-500">TCA non valide </h3>
-          <p className="text-3xl font-bold mt-2">{tdb?.Invalide}</p>
-        </div>
+            <TdbDetailsByType
+                tdb={tdb}
+                type="0"
+                codeOrganisme={filterOrganisme}
+            />
 
-      </div>
+            <TdbDetailsByType
+                tdb={tdb}
+                type="2"
+                codeOrganisme={filterOrganisme}
+            />
+
+            <TdbDetailsByType
+                tdb={tdb}
+                type="3"
+                codeOrganisme={filterOrganisme}
+            />
+
+        </div>
+        
 
     </div>
   );

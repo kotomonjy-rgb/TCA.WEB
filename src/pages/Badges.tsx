@@ -17,20 +17,20 @@ import type { LayoutContextType } from "../layouts/Layout";
 
 const PAGE_SIZE = 10;
 
-const DEFAULT_ETAT_BY_TYPE: Record<TypeBadge, TypeEtatTca> = {
-  "0": "0",
-  "1": "7",
-  "2": "8",
-  "3": "10",
-};
 
 interface BadgesProps {
-  TypeBadge: TypeBadge;
+    TypeBadge: TypeBadge;
+    Etat: TypeEtatTca;
+    codeOrganisme?: string;
 }
 
-export default function Badges({ TypeBadge }: BadgesProps) {
-
-    const { filterType } =  useOutletContext<LayoutContextType>();
+export default function Badges({ TypeBadge, Etat, codeOrganisme }: BadgesProps) {
+   
+    const {
+        filterType,
+        filterOrganisme,
+        setFilterOrganisme
+    } = useOutletContext<LayoutContextType>();
     
     const [badges, setBadges] = useState<Badge[]>([]);
     const [loading, setLoading] = useState(true);
@@ -41,11 +41,11 @@ export default function Badges({ TypeBadge }: BadgesProps) {
 
     const [badgeSelectionne, setBadgeSelectionne] =
         useState<Badge | null>(null);
-
-    const [filterEtat, setFilterEtat] = useState<TypeEtatTca>(() => DEFAULT_ETAT_BY_TYPE[TypeBadge]);
+   
+    const [filterEtat, setFilterEtat] = useState<TypeEtatTca>(Etat);
     
     const [organismes, setOrganismes] = useState<Item[]>([]);
-    const [filterOrganisme, setFilterOrganisme] = useState("005");
+       
 
     const [showForm, setShowForm] = useState(false);
 
@@ -55,12 +55,17 @@ export default function Badges({ TypeBadge }: BadgesProps) {
     const [badgeEdition, setBadgeEdition] =
         useState<Badge | null>(null);
 
-    const [badgePhoto, setBadgePhoto] = useState<Badge | null>(null);   
-    
+    const [badgePhoto, setBadgePhoto] = useState<Badge | null>(null); 
+
+    useEffect(() => {
+        if (codeOrganisme !== undefined) {
+            setFilterOrganisme(codeOrganisme);
+        }
+    }, [codeOrganisme, setFilterOrganisme]);
 
     // Réinitialise filterEtat à chaque changement de page / TypeBadge
     useEffect(() => {
-        setFilterEtat(DEFAULT_ETAT_BY_TYPE[TypeBadge]);
+         setFilterEtat(Etat);
     }, [TypeBadge]);
     
     // Chargement des badges depuis l'API
@@ -210,6 +215,8 @@ export default function Badges({ TypeBadge }: BadgesProps) {
         if (updated ==true) chargeBadges();
         setBadgeSelectionne(null)
     };
+
+    console.log("Badges.tsx - TypeBadge:", TypeBadge, "Etat:", Etat, "filterEtat:", filterEtat, "filterType:", filterType);
 
     // Rendu
     return (

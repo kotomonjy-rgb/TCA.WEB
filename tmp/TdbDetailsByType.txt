@@ -1,0 +1,106 @@
+import { ETAT_TCA } from "../../constantes/BadgeMenu";
+
+interface Props {
+    tdb: number[];
+    type: string;
+}
+
+export default function TdbDetailsByType({ tdb, type }: Props) {
+
+    const etats = ETAT_TCA
+    .filter(item => item.type === type)
+    .sort((a, b) => {
+        if (a.nom === "Tous") return -1;
+        if (b.nom === "Tous") return 1;
+        return 0;
+    });
+
+   const totalEtat = (code: string): number => {
+
+        const getValue = (index: number): number => {
+            return Number(tdb?.[index] ?? 0);
+        };
+
+        switch (code) {
+            case "50":
+                return tdb.slice(0, 8).reduce(
+                    (a, b) => a + Number(b ?? 0), 0
+                );
+
+            case "60":
+                return getValue(7) + getValue(8);
+
+            case "70":
+                return tdb.slice(8, 10).reduce(
+                    (a, b) => a + Number(b ?? 0), 0
+                );
+
+            case "80":
+                return tdb.slice(10, 15).reduce(
+                    (a, b) => a + Number(b ?? 0), 0
+                );
+
+            case "90":
+                return getValue(14);
+
+            default:
+                return getValue(Number(code));
+        }
+    };
+
+    return (
+        <div className="mt-6 flex flex-col gap-2">
+
+            {etats.map(etat => {
+
+                const Icon = etat.icon;
+                const isTous = etat.nom === "Tous";
+
+                return (
+                    <div
+                        key={`${etat.type}-${etat.code}`}
+                        className={`flex items-center justify-between rounded-lg border px-4 py-3 transition
+                            ${isTous
+                                ? "border-blue-200 bg-blue-50 shadow-sm mb-2"
+                                : "border-slate-100 bg-white shadow-sm hover:bg-slate-50"
+                            }`}
+                    >
+
+                        <div className="flex items-center gap-3">
+
+                            <div className={`rounded-lg p-2
+                                ${isTous
+                                    ? "bg-blue-100 text-blue-600"
+                                    : `bg-slate-50 ${etat.colorClass}`
+                                }`}
+                            >
+                                <Icon size={20} />
+                            </div>
+
+                            <span className={`text-sm
+                                ${isTous
+                                    ? "font-bold text-blue-700"
+                                    : "font-medium text-slate-700"
+                                }`}
+                            >
+                                {etat.nom}
+                            </span>
+
+                        </div>
+
+                        <span className={`min-w-[50px] rounded-lg px-3 py-1 text-center text-lg font-bold
+                            ${isTous
+                                ? "bg-blue-600 text-white"
+                                : "bg-slate-100 text-slate-800"
+                            }`}
+                        >
+                            {(totalEtat(etat.code) ?? 0).toLocaleString("fr-FR")}
+                        </span>
+
+                    </div>
+                );
+            })}
+
+        </div>
+    );
+}

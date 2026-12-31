@@ -15,6 +15,8 @@ import api from "../services/tcaService";
 import NTModal from "../components/nts/NTModal";
 import PaiementGet from "../components/nts/PaiementGet";
 import DocumentModal from "../components/nts/DocumentModal";
+import type { LayoutContextType } from "../layouts/Layout";
+import { useOutletContext } from "react-router-dom";
 
 interface PaiementItem {
     NT_Date: string;
@@ -34,6 +36,12 @@ interface Organisme {
 }
 
 export default function Paiements() {
+
+     const {          
+            filterOrganisme,
+            setFilterOrganisme
+        } = useOutletContext<LayoutContextType>();
+    
 
     const [paiementList, setPaiementList] = useState<PaiementItem[]>([]);
     const [year, setYear] = useState(new Date().getFullYear());
@@ -58,7 +66,7 @@ export default function Paiements() {
     const [documentDate, setDocumentDate] = useState("");
 
     const [organismes, setOrganismes] = useState<Organisme[]>([]);
-    const [filterOrganisme, setFilterOrganisme] = useState("");
+    // const [filterOrganisme, setFilterOrganisme] = useState("");
 
     useEffect(() => {
         const fetchOrganismes = async () => {
@@ -270,7 +278,7 @@ export default function Paiements() {
                             }}
                             className="max-w-[220px] bg-transparent outline-none text-sm font-semibold text-slate-700"
                         >
-                            <option value="">TOUS LES ORGANISMES</option>
+                            <option value="%">TOUS LES ORGANISMES</option>
 
                             {organismes.map(o => (
                                 <option key={o.Code} value={o.Code}>
