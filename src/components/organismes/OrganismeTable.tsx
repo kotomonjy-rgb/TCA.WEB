@@ -20,7 +20,7 @@ interface Props {
     loading: boolean;
     error: string;
     search: string;
-    filterType: string;
+    filterProvisoire: string;
     typesOrganisme: TypeOrganisme[];
     filterPayant: string;
     page: number;
@@ -40,7 +40,7 @@ export default function OrganismeTable({
     loading,
     error,
     search,
-    filterType,
+    filterProvisoire,
     page,
     typesOrganisme,
     filterPayant,
@@ -87,7 +87,7 @@ export default function OrganismeTable({
 
                 {/* Filtre par type */}
                 <select
-                    value={filterType}
+                    value={filterProvisoire}
                     onChange={(e) => onFilterTypeChange(e.target.value)}
                     className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:w-52"
                 >

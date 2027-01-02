@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import Header from "./Header";
 import Sidebar from "./Sidebar";
 
 export interface LayoutContextType {
-    filterType: string;
-    setFilterType: (value: string) => void;
+    filterProvisoire: string;
+    setFilterProvisoire: (value: string) => void;
     filterOrganisme: string;
     setFilterOrganisme: (value: string) => void;
 }
@@ -13,15 +13,10 @@ export interface LayoutContextType {
 export default function Layout() {  
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [filterType, setFilterType] = useState("0");
 
-  const [filterOrganisme, setFilterOrganisme] = useState(
-    () => sessionStorage.getItem("filterOrganisme") ?? "%"
-);
+  const [filterProvisoire, setFilterProvisoire] = useState("0");
 
-useEffect(() => {
-    sessionStorage.setItem("filterOrganisme", filterOrganisme);
-}, [filterOrganisme]);
+  const [filterOrganisme, setFilterOrganisme] = useState("005");
 
 
   const toggleSidebar = () => {
@@ -32,8 +27,8 @@ useEffect(() => {
     <div className="h-screen flex flex-col bg-gray-100">
 
       <Header
-          tcaType={filterType}
-          onFilterTypeChange={setFilterType}
+          tcaType={filterProvisoire}
+          onFilterTypeChange={setFilterProvisoire}
       />
 
       <div className="flex flex-1 overflow-hidden">
@@ -46,8 +41,8 @@ useEffect(() => {
         <main className="flex-1 p-6 overflow-auto">          
           <Outlet
               context={{
-                  filterType,
-                  setFilterType,
+                  filterProvisoire,
+                  setFilterProvisoire,
                   filterOrganisme,
                   setFilterOrganisme
               } satisfies LayoutContextType}

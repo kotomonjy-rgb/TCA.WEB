@@ -28,3 +28,25 @@ api.interceptors.request.use(
 );
 
 export default api;
+
+export const BadgeListPrint = async (
+    codeOrganisme: string,
+    etatStart: number,
+    etatEnd: number,
+    provisoire: number
+) => {
+    const response = await api.get(
+        "/Badge/BadgeListPrint",
+        {
+            params: {
+                codeOrganisme,
+                etatStart,
+                etatEnd,
+                provisoire
+            },
+            responseType: "blob"
+        }
+    );
+
+    return response.data;
+};

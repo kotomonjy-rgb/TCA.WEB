@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 
-import api from "../services/tcaService";
+import api, { BadgeListPrint } from "../services/tcaService";
 
 import type { Badge, Item } from "../types/Badge";
 import BadgeHeader from "../components/badges/BadgeHeader";
@@ -12,22 +12,27 @@ import BadgeFilters from "../components/badges/BadgeFilters";
 import BadgeFormModal from "../components/badges/BadgeFormModal";
 import BadgePhotoModal from "../components/badges/BadgePhotoModal";
 import type { TypeEtatTca, TypeBadge } from "../constantes/BadgeMenu";
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext, useSearchParams } from "react-router-dom";
 import type { LayoutContextType } from "../layouts/Layout";
 
 const PAGE_SIZE = 10;
 
-
-interface BadgesProps {
-    TypeBadge: TypeBadge;
-    Etat: TypeEtatTca;
-    codeOrganisme?: string;
+interface Props {        
+    etat: TypeEtatTca   
+    typeBadge: TypeBadge
 }
 
-export default function Badges({ TypeBadge, Etat, codeOrganisme }: BadgesProps) {
+export default function Badges({ etat, typeBadge }: Props) {
    
+    const [searchParams] = useSearchParams();
+
+    const Etat: TypeEtatTca = (searchParams.get("etat") ?? etat) as TypeEtatTca;
+    const TypeBadge: TypeBadge = (searchParams.get("type") ?? typeBadge) as TypeBadge;
+
+    const [filterEtat, setFilterEtat] = useState<TypeEtatTca>(Etat);
+    
     const {
-        filterType,
+        filterProvisoire,
         filterOrganisme,
         setFilterOrganisme
     } = useOutletContext<LayoutContextType>();
@@ -39,34 +44,25 @@ export default function Badges({ TypeBadge, Etat, codeOrganisme }: BadgesProps) 
     const [search, setSearch] = useState("");
     const [page, setPage] = useState(1);
 
-    const [badgeSelectionne, setBadgeSelectionne] =
-        useState<Badge | null>(null);
-   
-    const [filterEtat, setFilterEtat] = useState<TypeEtatTca>(Etat);
+    const [badgeSelectionne, setBadgeSelectionne] = useState<Badge | null>(null);  
+    
     
     const [organismes, setOrganismes] = useState<Item[]>([]);
        
 
     const [showForm, setShowForm] = useState(false);
 
-    const [formMode, setFormMode] =
-        useState<"create" | "edit">("create");
+    const [formMode, setFormMode] = useState<"create" | "edit">("create");
 
-    const [badgeEdition, setBadgeEdition] =
-        useState<Badge | null>(null);
+    const [badgeEdition, setBadgeEdition] = useState<Badge | null>(null);
 
     const [badgePhoto, setBadgePhoto] = useState<Badge | null>(null); 
+   
 
-    useEffect(() => {
-        if (codeOrganisme !== undefined) {
-            setFilterOrganisme(codeOrganisme);
-        }
-    }, [codeOrganisme, setFilterOrganisme]);
-
-    // Réinitialise filterEtat à chaque changement de page / TypeBadge
+    // Réinitialise filterEtat à chaque changement de page
     useEffect(() => {
          setFilterEtat(Etat);
-    }, [TypeBadge]);
+    }, [Etat]);
     
     // Chargement des badges depuis l'API
     const chargeBadges = useCallback(async () => {
@@ -75,18 +71,14 @@ export default function Badges({ TypeBadge, Etat, codeOrganisme }: BadgesProps) 
             setLoading(true);
             setError("");
 
-            const etatTca = Number(filterEtat)
-
-            const TypeBadge = filterType !== ""
-                ? Number(filterType)
-                : null;           
+            const etatTca = Number(filterEtat)                      
 
             const response = await api.get("/Badge/BadgeByOrgEtat", {
                 params: {
                     codeOrganisme: filterOrganisme,
                     etatStart: etatTca ?? 0,
                     etatEnd: etatTca ?? 7,
-                    provisoire: TypeBadge
+                    provisoire: Number(filterProvisoire)
                 }
             });
 
@@ -121,7 +113,7 @@ export default function Badges({ TypeBadge, Etat, codeOrganisme }: BadgesProps) 
             setLoading(false);
         }
 
-    }, [filterOrganisme, filterEtat, filterType]);
+    }, [filterOrganisme, filterEtat, filterProvisoire]);
 
     // Chargement initial et actualisation des filtres API
     useEffect(() => {
@@ -215,9 +207,45 @@ export default function Badges({ TypeBadge, Etat, codeOrganisme }: BadgesProps) 
         if (updated ==true) chargeBadges();
         setBadgeSelectionne(null)
     };
+   
+    const handlePrint = async () => {
+        try {
+            const pdf = await BadgeListPrint(
+                filterOrganisme,
+                Number(filterEtat), // etatStart
+                Number(filterEtat), // etatEnd
+                Number(filterProvisoire)
+            );
 
-    console.log("Badges.tsx - TypeBadge:", TypeBadge, "Etat:", Etat, "filterEtat:", filterEtat, "filterType:", filterType);
+            const blob = new Blob(
+                [pdf],
+                { type: "application/pdf" }
+            );
 
+            const url = window.URL.createObjectURL(blob);
+
+            window.open(url, "_blank");
+
+            // Libérer la mémoire après utilisation
+            setTimeout(() => {
+                window.URL.revokeObjectURL(url);
+            }, 60000);
+
+        } catch (error) {
+            if (axios.isAxiosError(error)) {
+
+                if (error.response?.status === 404) {
+                    alert("Aucune donnée à imprimer.");
+                    return;
+                }
+            }
+
+            console.error("Erreur impression TCA :", error);
+            alert("Erreur lors de la génération du PDF.");
+        }
+    };
+
+   
     // Rendu
     return (
 
@@ -230,6 +258,7 @@ export default function Badges({ TypeBadge, Etat, codeOrganisme }: BadgesProps) 
                 totalItems={totalItems}
                 onRefresh={chargeBadges}
                 handleAdd={handleAdd}
+                handlePrint={handlePrint}
             />
 
             {/* Statistiques */}

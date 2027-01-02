@@ -12,7 +12,7 @@ import { BadgeCheck, ShieldAlert, ShieldCheck } from "lucide-react";
 export default function Dashboard() {
    
     const {
-        filterType,
+        filterProvisoire,
         filterOrganisme,
         setFilterOrganisme
     } = useOutletContext<LayoutContextType>();
@@ -37,7 +37,7 @@ export default function Dashboard() {
 
             } catch (error) {
                 console.error(
-                    "Erreur chargement des types d'organisme :",
+                    "Erreur chargement des organisme :",
                     error
                 );
             }
@@ -51,16 +51,12 @@ export default function Dashboard() {
 
         try {
             setLoading(true);
-            setError("");           
-
-            const TypeBadge = filterType !== ""
-                ? Number(filterType)
-                : null;           
+            setError("");                      
 
             const response = await api.get("/Tca/TdbGet", {
                 params: {
                     codeOrganisme: filterOrganisme,                    
-                    provisoire: TypeBadge
+                    provisoire: Number(filterProvisoire)
                 }
             });
 
@@ -92,7 +88,7 @@ export default function Dashboard() {
             setLoading(false);
         }
 
-    }, [filterOrganisme, filterType]);
+    }, [filterOrganisme, filterProvisoire]);
 
     // Chargement initial et actualisation des filtres API
     useEffect(() => {
@@ -179,19 +175,16 @@ export default function Dashboard() {
             <TdbDetailsByType
                 tdb={tdb}
                 type="0"
-                codeOrganisme={filterOrganisme}
             />
 
             <TdbDetailsByType
                 tdb={tdb}
                 type="2"
-                codeOrganisme={filterOrganisme}
             />
 
             <TdbDetailsByType
                 tdb={tdb}
                 type="3"
-                codeOrganisme={filterOrganisme}
             />
 
         </div>

@@ -5,10 +5,9 @@ import { ETAT_TCA } from "../../constantes/BadgeMenu";
 interface Props {
     tdb: number[];
     type: string;
-    codeOrganisme: string;
 }
 
-export default function TdbDetailsByType({ tdb, type, codeOrganisme }: Props) {
+export default function TdbDetailsByType({ tdb, type }: Props) {
 
     const etats = ETAT_TCA.filter(
         item => item.type === type && item.nom !== "Tous"
@@ -27,8 +26,7 @@ export default function TdbDetailsByType({ tdb, type, codeOrganisme }: Props) {
 
                 const params = new URLSearchParams({
                     type: etat.type,
-                    etat: etat.code,
-                    organisme: codeOrganisme
+                    etat: etat.code
                 });
 
 

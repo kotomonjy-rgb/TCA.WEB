@@ -64,7 +64,7 @@ export default function BadgeFormModal({
         ...emptyForm
     });
 
-    const { filterType } =  useOutletContext<LayoutContextType>();
+    const { filterProvisoire } =  useOutletContext<LayoutContextType>();
 
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -77,10 +77,10 @@ export default function BadgeFormModal({
         setForm({
             ...emptyForm,
             Code_organisme: selectedOrganisme,
-            TypeDemande: Number(filterType)
+            TypeDemande: Number(filterProvisoire)
         });
 
-    }, [mode, selectedOrganisme, filterType]);
+    }, [mode, selectedOrganisme, filterProvisoire]);
 
     // Chargement des données du badge en modification
     useEffect(() => {        

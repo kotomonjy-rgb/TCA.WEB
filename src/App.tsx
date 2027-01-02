@@ -3,8 +3,7 @@ import {
   BrowserRouter,
   Routes,
   Route,
-  Navigate,
-  useSearchParams
+  Navigate
 } from "react-router-dom";
 import { useState } from "react";
 
@@ -20,24 +19,7 @@ import NT from "./pages/NT";
 import Statistiques from "./pages/Statistiques";
 import UserPasswordChange from "./pages/UserPasswordChange";
 import Paiements from "./pages/Paiements";
-import type { TypeBadge, TypeEtatTca } from "./constantes/BadgeMenu";
 
-function BadgesRoute() {
-
-    const [searchParams] = useSearchParams();
-
-    const type = searchParams.get("type") ?? "0";
-    const etat = searchParams.get("etat") ?? "0";
-    const codeOrganisme = searchParams.get("organisme") ?? "005";
-
-    return (
-        <Badges
-            TypeBadge={type as TypeBadge}
-            Etat={etat as TypeEtatTca}
-            codeOrganisme={codeOrganisme}
-        />
-    );
-}
 
 export default function App() {
 
@@ -87,8 +69,23 @@ export default function App() {
 
           <Route
             path="/badges"
-            element={<Badges TypeBadge="0" Etat="1" key="tca-traitement"/>}
-          />        
+            element={<Badges etat="50" typeBadge="0" />}
+          />
+
+          <Route
+            path="/impressions"
+            element={<Badges etat="60" typeBadge="1" />}
+          />
+
+          <Route
+            path="/tcavalides"
+            element={<Badges etat="70" typeBadge="2" />}
+          />
+
+          <Route
+            path="/tcaInvalides"
+            element={<Badges etat="80" typeBadge="3" />}
+          />
 
           <Route
             path="/nt"
@@ -98,21 +95,6 @@ export default function App() {
           <Route
             path="/paiements"
             element={<Paiements />}
-          />
-
-          <Route
-            path="/impressions"
-            element={<Badges TypeBadge="1" Etat="60" key="tca-print"/>}
-          />
-
-          <Route
-            path="/tcaValides"
-            element={<Badges TypeBadge="2" Etat="70" key="tca-valide"/>}
-          />
-
-          <Route
-            path="/tcaInvalides"
-            element={<Badges TypeBadge="3" Etat="80" key="tca-invalide"/>}
           />
 
           <Route

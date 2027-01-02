@@ -31,7 +31,7 @@ export default function Organismes() {
 
     const [showView, setShowView] = useState(false);
 
-    const [filterType, setFilterType] = useState("");
+    const [filterProvisoire, setFilterProvisoire] = useState("");
     const [typesOrganisme, setTypesOrganisme] = useState<TypeOrganisme[]>([]);
 
     const [filterPayant, setFilterPayant] = useState<string>("");
@@ -113,7 +113,7 @@ export default function Organismes() {
                     .includes(search.toLowerCase());
 
             const typeMatch =
-                filterType === "" || o.Type === filterType;
+                filterProvisoire === "" || o.Type === filterProvisoire;
 
             const payantMatch =
                 filterPayant === "" ||
@@ -121,7 +121,7 @@ export default function Organismes() {
 
             return searchMatch && typeMatch && payantMatch;
         });
-    }, [organismes, search, filterType, filterPayant]);
+    }, [organismes, search, filterProvisoire, filterPayant]);
 
     // Pagination
     const totalPages = Math.ceil(
@@ -204,7 +204,7 @@ export default function Organismes() {
 
     // Changement de filtre
     const handleFilterType = (value: string) => {
-        setFilterType(value);
+        setFilterProvisoire(value);
         setPage(1);
     };
 
@@ -237,7 +237,7 @@ export default function Organismes() {
                 loading={loading}
                 error={error}
                 search={search}
-                filterType={filterType}
+                filterProvisoire={filterProvisoire}
                 typesOrganisme={typesOrganisme}
                 filterPayant={filterPayant}
                 page={page}

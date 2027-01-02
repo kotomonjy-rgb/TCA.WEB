@@ -1,5 +1,5 @@
 
-import { RefreshCw, BadgeCheck, ShieldCheck, ShieldAlert } from "lucide-react";
+import { RefreshCw, BadgeCheck, Printer} from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { TYPE_BADGE } from "../../constantes/BadgeMenu";
 
@@ -9,6 +9,7 @@ interface Props {
     totalItems: number,
     onRefresh: () => void;
     handleAdd: () => void;
+    handlePrint: () => void;
 }
 
 export default function BadgeHeader({
@@ -16,7 +17,8 @@ export default function BadgeHeader({
     loading,
     totalItems,
     onRefresh,
-    handleAdd
+    handleAdd,
+    handlePrint
 }: Props) {
 
     const { hasRole } = useAuth(); 
@@ -61,6 +63,16 @@ export default function BadgeHeader({
                     className={loading ? "animate-spin" : ""}
                 />
                 Actualiser
+            </button>
+
+            <button
+                type="button"
+                onClick={handlePrint}
+                title="Imprimer la liste confirmée"
+                className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-blue-600 border border-blue-600 rounded-md hover:bg-blue-50 transition-colors"
+            >
+                <Printer size={18} />
+                Imprimer
             </button>
 
             { hasRole("ECRIRE") &&
